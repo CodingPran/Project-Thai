@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>คลังคำไวพจน์ภาษาไทย</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@400;600&display=swap');
+
+    * { box-sizing: border-box; transition: all 0.3s; }
+    body { font-family: "Prompt", sans-serif; margin:0; padding:0; background: linear-gradient(135deg,#f0fdf4,#e0f2fe); color:#333; min-height:100vh; display:flex; flex-direction:column; }
+    body.dark { background:#121212; color:#e0e0e0; }
+
+    header {
+      background: linear-gradient(135deg,#4CAF50,#2e7d32);
+      color:white; text-align:center; padding:2rem 1rem;
+      font-size:2rem; font-weight:bold; position:relative;
+      box-shadow:0 4px 12px rgba(0,0,0,0.15);
+    }
+    body.dark header { background: linear-gradient(135deg,#1b5e20,#003300); }
+
+    /* ---------- Navigation Buttons ---------- */
+    .nav-link {
+      position:initial; top: 10px;
+      left: 10px;
+      padding: 12px 24px; font-size: 0.9rem;
+      background: rgba(7, 114, 94, 0.8); color: inherit;
+      font-weight: bold; border-radius: 8px; text-decoration:none;
+      z-index:10; transition: all 0.3s;
+    }
+    .nav-link.left { left: 10px; right:auto; }
+    .nav-link.right { right: 10px; left:auto; }
+    .nav-link:hover { background: rgb(49, 227, 150); }
+    body.dark .nav-link { color: #80cbc4; }
+
+    /* ---------- Theme Switch ---------- */
+    .theme-switch { position: fixed; top:20px; right:20px; padding:10px 18px; background:#4CAF50; color:white; border:none; border-radius:12px; cursor:pointer; font-weight:bold; z-index:10000; box-shadow:0 4px 10px rgba(0,0,0,0.2); transition:all 0.3s; }
+    .theme-switch:hover { background:#43a047; }
+    body.dark .theme-switch { background:#1b5e20; }
+    body.dark .theme-switch:hover { background:#004d00; }
+
+    .container { max-width:900px; margin:2rem auto; padding:1rem; flex:1; position:relative; }
+
+    /* ---------- Search Box ---------- */
+    .search-box { display:flex; gap:10px; margin-bottom:25px; position:relative; }
+    input { flex:1; padding:14px; font-size:1rem; border:2px solid #cbd5e1; border-radius:12px; transition:all 0.3s; background:white; color:#333; }
+    input:focus { border-color:#4CAF50; box-shadow:0 0 8px rgba(76,175,80,0.4); outline:none; }
+    body.dark input { background:#1e1e1e; color:#e0e0e0; border-color:#444; }
+    button { padding:14px 22px; background:#4CAF50; color:white; border:none; border-radius:12px; font-size:1rem; cursor:pointer; transition:0.2s; }
+    button:hover { background:#43a047; transform:translateY(-2px); }
+    button:active { animation:shake 0.3s; background:#388e3c; }
+    @keyframes shake {0%{transform:translateX(0);}20%{transform:translateX(-3px);}40%{transform:translateX(3px);}60%{transform:translateX(-2px);}80%{transform:translateX(2px);}100%{transform:translateX(0);}}
+
+    .autocomplete-list { position:absolute; top:50px; left:0; right:0; background:white; border:1px solid #cbd5e1; border-radius:12px; max-height:200px; overflow-y:auto; z-index:1000; box-shadow:0 6px 12px rgba(0,0,0,0.1);}
+    body.dark .autocomplete-list { background:#1e1e1e; border-color:#444; color:#e0e0e0; }
+    .autocomplete-item { padding:10px 14px; cursor:pointer; transition:0.2s; }
+    .autocomplete-item:hover, .autocomplete-item.active { background-color:#e0f2fe; transform:translateX(3px); }
+    body.dark .autocomplete-item:hover, body.dark .autocomplete-item.active { background-color:#333; }
+    .highlight { font-weight:bold; color:#1565c0; }
+
+    .card { background: linear-gradient(145deg,#a8e6cf,#dcedc1); padding:20px; margin-bottom:20px; border-radius:16px; box-shadow:0 6px 16px rgba(0,0,0,0.12); opacity:0; transform:translateY(40px); animation: fadeInUp 0.8s ease forwards; transition:transform 0.3s,box-shadow 0.3s,background 0.3s; }
+    .card:hover { transform:translateY(-5px); box-shadow:0 12px 20px rgba(0,0,0,0.18); background:linear-gradient(145deg,#dcedc1,#a8e6cf); }
+    body.dark .card { background:linear-gradient(145deg,#37474f,#263238); color:#e0e0e0; }
+    body.dark .card:hover { background:linear-gradient(145deg,#263238,#37474f); }
+    @keyframes fadeInUp { from{opacity:0; transform:translateY(40px);} to{opacity:1; transform:translateY(0);} }
+
+    .word { font-size:1.5rem; font-weight:bold; color:#2e7d32; margin-bottom:10px; }
+    body.dark .word { color:#80cbc4; }
+    .synonyms { margin-top:8px; color:#555; font-size:1.1rem; line-height:1.6; }
+    body.dark .synonyms { color:#cfd8dc; }
+
+    .not-found { background:#ffe0e0; padding:15px; border-radius:12px; color:#b71c1c; text-align:center; font-weight:bold; box-shadow:0 4px 10px rgba(0,0,0,0.1); opacity:0; transform:translateY(40px); animation:fadeInUp 0.8s ease forwards; }
+    body.dark .not-found { background:#5d0000; color:#ffcccc; box-shadow:0 4px 10px rgba(255,0,0,0.2); }
+
+    footer { text-align:center; padding:1rem; font-size:0.9rem; color:#fff; background:#2e7d32; margin-top:auto; opacity:0; transform:translateY(50px); animation:slideUp 1.2s ease forwards; }
+    body.dark footer { background:#1b5e20; color:#cfd8dc; }
+    @keyframes slideUp { from {opacity:0; transform:translateY(50px);} to{opacity:1; transform:translateY(0);} }
+
+    @media(max-width:600px){ header{font-size:1.5rem; padding:1.5rem 1rem;} input,button{font-size:0.9rem;padding:12px;} .card{padding:15px;} }
+  </style>
+</head>
+<body>
+  <header>
+    📚 คลังคำไวพจน์ภาษาไทย
+    <a class="nav-link left" href="techniques.html">💡 เทคนิค</a>
+    <a class="nav-link right" href="faq.html">❓ FAQ</a>
+  </header>
+
+  <button class="theme-switch" onclick="toggleTheme()">🌙 สลับธีม</button>
+
+  <div class="container">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="🔎 พิมพ์คำ เช่น พระอาทิตย์, ฟ้า, น้ำ...">
+      <button onclick="searchWord()">ค้นหา</button>
+      <div id="autocomplete-list" class="autocomplete-list"></div>
+    </div>
+    <div id="result"></div>
+  </div>
+
+  <footer>พัฒนาโดย ด.ช.ปรานต์บดิน ตันติธนเดช และ ChatGPT ❤️</footer>
+
+  <script>
+    let synonymsData={};
+    fetch("synonyms.json").then(res=>res.json()).then(data=>{synonymsData=data}).catch(err=>console.error("โหลดข้อมูลไม่สำเร็จ:",err));
+
+    const input=document.getElementById("searchInput");
+    const autoList=document.getElementById("autocomplete-list");
+    let currentFocus=-1;
+
+    function toggleTheme(){ document.body.classList.toggle("dark"); }
+
+    input.addEventListener("input", function(){
+      const val=this.value.trim(); autoList.innerHTML=""; currentFocus=-1;
+      if(!val) return;
+      const matches=Object.keys(synonymsData).filter(word=>word.includes(val));
+      matches.forEach(word=>{
+        const item=document.createElement("div"); item.className="autocomplete-item";
+        const regex=new RegExp(`(${val})`,"gi"); item.innerHTML=word.replace(regex, `<span class="highlight">$1</span>`);
+        item.onclick=()=>{input.value=word; autoList.innerHTML=""; searchWord();}
+        autoList.appendChild(item);
+      });
+    });
+
+    input.addEventListener("keydown", function(e){
+      const items=autoList.getElementsByClassName("autocomplete-item"); if(!items) return;
+      if(e.key==="ArrowDown"){ currentFocus++; addActive(items); }
+      else if(e.key==="ArrowUp"){ currentFocus--; addActive(items); }
+      else if(e.key==="Enter"){ e.preventDefault(); if(currentFocus>-1) items[currentFocus].click(); }
+    });
+
+    function addActive(items){ if(!items) return; removeActive(items); if(currentFocus>=items.length) currentFocus=0; if(currentFocus<0) currentFocus=items.length-1; items[currentFocus].classList.add("active"); }
+    function removeActive(items){ for(let item of items)item.classList.remove("active"); }
+
+    document.addEventListener("click", function(e){ if(e.target!==input) autoList.innerHTML=""; });
+
+    function searchWord(){
+      const val=input.value.trim(); const resultDiv=document.getElementById("result"); resultDiv.innerHTML="";
+      if(val in synonymsData){
+        const card=document.createElement("div"); card.className="card";
+        card.innerHTML=`<div class="word">${val}</div><div class="synonyms"><b>คำไวพจน์:</b> ${synonymsData[val].join(", ")}</div>`;
+        resultDiv.appendChild(card);
+      } else {
+        const notFound=document.createElement("div"); notFound.className="not-found"; notFound.textContent="❌ ไม่พบคำนี้ในคลัง"; resultDiv.appendChild(notFound);
+      }
+    }
+  </script>
+</body>
+</html>
